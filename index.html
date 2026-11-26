@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kelime Bulma Oyunu</title>
+  
+  <meta name="theme-color" content="#007BFF" />
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="iconn.png">
+  <link rel="manifest" href="manifest.json">
+
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 430px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 12px;
+      box-sizing: border-box;
+      background: #f7f7f7;
+      display: flex;
+      flex-direction: column;
+    }
+    .container {
+      background: white;
+      padding: 12px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      box-sizing: border-box;
+      position: relative;
+    }
+    .header-group {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      min-height: 30px;
+    }
+    .timer-badge {
+      font-size: 13px;
+      font-weight: bold;
+      color: #007BFF;
+      background: #eef6ff;
+      border: 1px solid #b8daff;
+      padding: 3px 8px;
+      border-radius: 6px;
+      min-width: 48px;
+      text-align: center;
+      visibility: hidden;
+    }
+    .timer-badge.visible {
+      visibility: visible;
+    }
+    .timer-badge.danger {
+      color: #dc3545;
+      background: #fff5f5;
+      border-color: #f5c6cb;
+      animation: pulse 0.8s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.55; }
+    }
+    h1 {
+      text-align: center;
+      color: #2c3e50;
+      font-family: "Georgia", "Cambria", "Times New Roman", Times, serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      margin: 0;
+      flex: 1;
+    }
+    .icon-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 1.2rem;
+      padding: 4px 6px;
+      border-radius: 4px;
+      transition: background 0.2s;
+      color: #333;
+      min-width: 34px;
+    }
+    .icon-btn:hover {
+      background: #f1f3f5;
+    }
+
+    /* Mod, Süre ve Harf Sayısı Seçiciler */
+    .controls-row {
+      display: flex;
+      gap: 5px;
+      margin-bottom: 14px;
+    }
+    .segmented {
+      display: flex;
+      background: #f1f3f5;
+      padding: 3px;
+      border-radius: 8px;
+    }
+    .mode-seg { flex: 1; }
+    .time-seg { flex: 1.1; }
+    .len-seg { flex: 1.25; }
+
+    .seg-btn {
+      flex: 1;
+      padding: 6px 3px;
+      font-size: 11.5px;
+      font-weight: bold;
+      border: none;
+      background: transparent;
+      color: #666;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .seg-btn.active {
+      background: white;
+      color: #007BFF;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+    }
+
+    /* Çok Oyunculu Panel */
+    .multi-panel {
+      display: none;
+      background: #f8f9fa;
+      border: 1px solid #e9ecef;
+      border-radius: 8px;
+      padding: 8px;
+      margin-bottom: 8px;
+    }
+    .multi-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .multi-actions input {
+      flex: 1;
+      min-width: 0;
+      padding: 7px;
+      font-size: 14px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      text-align: center;
+      font-weight: bold;
+    }
+    .btn-primary {
+      font-size: 14px;
+      padding: 9px 14px;
+      background: #007BFF;
+      border: none;
+      color: white;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      flex-shrink: 0;
+      transition: background 0.2s;
+    }
+    .btn-primary:hover { background: #0056b3; }
+    .btn-secondary {
+      background: #28a745;
+      font-size: 12px;
+      padding: 8px 10px;
+      border: none;
+      color: white;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .btn-secondary:hover { background: #218838; }
+    .btn-outline {
+      background: white;
+      color: #007BFF;
+      border: 1px solid #007BFF;
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 5px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .room-badge-bar {
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      background: #eef6ff;
+      border: 1px solid #b8daff;
+      color: #004085;
+      padding: 5px 10px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      font-size: 12px;
+    }
+    .room-code-text {
+      font-weight: bold;
+      font-size: 13.5px;
+      letter-spacing: 0.5px;
+    }
+
+    /* Görünmez Mobil Klavye Tetikleyici */
+    #hiddenKeyboardInput {
+      position: fixed;
+      top: -100px;
+      left: -100px;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+      font-size: 16px;
+    }
+
+    /* Kelime Izgarası (5 Hak + 6. Çözüm Satırı) */
+    .board-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      align-items: center;
+      gap: 6px;
+      overflow-y: auto;
+      padding-top: 4px;
+      cursor: text;
+    }
+    .word-row {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+    }
+    .tile {
+      width: 46px;
+      height: 46px;
+      aspect-ratio: 1 / 1;
+      border: 2px solid #d3d6da;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 800;
+      color: #2c3e50;
+      background: #ffffff;
+      user-select: none;
+      box-sizing: border-box;
+      transition: transform 0.1s ease, background-color 0.2s, border-color 0.2s;
+    }
+    .len-6 .tile {
+      width: 43px;
+      height: 43px;
+      font-size: 20px;
+    }
+    .len-7 .tile {
+      width: 39px;
+      height: 39px;
+      font-size: 18px;
+    }
+    .len-7 .word-row {
+      gap: 5px;
+    }
+
+    /* Yazım Sırasındaki Kutu Efektleri */
+    .tile.hint-first {
+      border-color: #007BFF;
+      background: #eef6ff;
+      color: #0056b3;
+    }
+    .tile.filled {
+      border-color: #878a8c;
+      animation: pop 0.1s ease-in-out;
+    }
+    .tile.active-cursor {
+      border-color: #007BFF;
+      box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.2);
+    }
+    @keyframes pop {
+      0% { transform: scale(0.95); }
+      50% { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+
+    /* Değerlendirme Renkleri */
+    .tile.correct {
+      background: #28a745;
+      border-color: #28a745;
+      color: #ffffff;
+    }
+    .tile.present {
+      background: #ffc107;
+      border-color: #ffc107;
+      color: #212529;
+    }
+    .tile.absent {
+      background: #ffffff;
+      border-color: #e2e6ea;
+      color: #adb5bd;
+    }
+    .tile.timeout-tile {
+      background: #fff5f5;
+      border-color: #f1aeb5;
+      color: #dc3545;
+      font-size: 16px;
+    }
+
+    /* 6. Satır (Çözüm Satırı) */
+    .solution-row {
+      margin-top: 4px;
+      padding-top: 8px;
+      border-top: 1px dashed #ccc;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+    .solution-label {
+      font-size: 11.5px;
+      font-weight: bold;
+      color: #dc3545;
+    }
+    .tile.solution-tile {
+      background: #2c3e50;
+      border-color: #2c3e50;
+      color: #ffffff;
+    }
+
+    /* Alt Kontrol ve Durum Alanı */
+    .bottom-action {
+      margin-top: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .submit-guess-btn {
+      width: 100%;
+      max-width: 260px;
+      padding: 10px;
+      font-size: 14px;
+    }
+    .submit-guess-btn:disabled {
+      background: #cbd3da;
+      cursor: default;
+    }
+    .status-bar {
+      text-align: center;
+      font-size: 13.5px;
+      font-weight: bold;
+      width: 100%;
+    }
+    .legend {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      font-size: 11px;
+      color: #666;
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px solid #f0f0f0;
+    }
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+.tile.active-cursor {
+      border-color: #007BFF;
+      box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.16);
+      position: relative;
+    }
+    .tile.active-cursor::after {
+      content: "";
+      width: 2px;
+      height: 20px;
+      background: #007BFF;
+      animation: blinkCursor 1s infinite;
+    }
+    @keyframes blinkCursor {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+
+.word-row {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      perspective: 600px;
+    }
+
+    .tile.reveal {
+      animation: flipReveal 0.36s ease forwards;
+    }
+
+    @keyframes flipReveal {
+      0% {
+        transform: rotateX(0deg);
+      }
+      45% {
+        transform: rotateX(90deg);
+      }
+      55% {
+        transform: rotateX(90deg);
+      }
+      100% {
+        transform: rotateX(0deg);
+      }
+    }
+
+
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header-group">
+      <div class="timer-badge" id="timerBadge">⏱ 15s</div>
+      <h1>Kelime Bulma</h1>
+      <button class="icon-btn" id="headerResetBtn" title="Yeni Kelime / Sıfırla">🔄</button>
+    </div>
+
+    <!-- Mod, Süre ve Harf Uzunluğu Seçimi -->
+    <div class="controls-row">
+      <div class="segmented mode-seg">
+        <button class="seg-btn active" id="tabSolo">Tekli</button>
+        <button class="seg-btn" id="tabMulti">Çoklu</button>
+      </div>
+      <div class="segmented time-seg" id="timeSelector">
+        <button class="seg-btn active" data-timed="false">Süresiz</button>
+        <button class="seg-btn" data-timed="true">15s</button>
+      </div>
+      <div class="segmented len-seg" id="lengthSelector">
+        <button class="seg-btn" data-len="4">4</button>
+        <button class="seg-btn active" data-len="5">5</button>
+        <button class="seg-btn" data-len="6">6</button>
+        <button class="seg-btn" data-len="7">7</button>
+      </div>
+    </div>
+
+    <!-- Çok Oyunculu Oda Paneli -->
+    <div class="multi-panel" id="multiPanel">
+      <div class="multi-actions">
+        <button class="btn-secondary" id="createRoomBtn">Oda Kur</button>
+        <input type="text" id="roomCodeInput" inputmode="numeric" pattern="[0-9\-]*" placeholder="Oda Kodu Giriniz" maxlength="10" />
+        <button class="btn-primary" id="joinRoomBtn" style="padding: 8px 10px; font-size: 12px;">Katıl</button>
+      </div>
+    </div>
+
+    <!-- Aktif Oda Bilgi Çubuğu -->
+    <div class="room-badge-bar" id="roomBadgeBar">
+      <span>Oda: <span class="room-code-text" id="activeRoomCode">---</span> (<span id="activeRoomLen">5</span> Harf)</span>
+      <button class="btn-outline" id="nextRoundHeaderBtn">Sonraki Tur ➔</button>
+    </div>
+
+    <!-- Mobil klavyeyi kutulara dokununca açmak için gizli giriş -->
+    <input type="text" id="hiddenKeyboardInput" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" />
+
+    <!-- 5 Hak Izgarası + 6. Çözüm Satırı -->
+    <div class="board-wrapper" id="boardWrapper" title="Yazmak için dokunun">
+      <div id="gridContainer" style="display:flex; flex-direction:column; gap:8px;"></div>
+      
+      <div class="solution-row" id="solutionRow">
+        <div class="solution-label" id="solutionLabel">Doğru Kelime:</div>
+        <div class="word-row" id="solutionTiles"></div>
+      </div>
+    </div>
+
+    <!-- Alt Gönder Butonu ve Durum Mesajı -->
+    <div class="bottom-action">
+      <button class="btn-primary submit-guess-btn" id="submitGuessBtn" disabled>Tahmini Gönder</button>
+      <div class="status-bar" id="statusBar"></div>
+    </div>
+
+    <div class="legend">
+      <span><i class="dot" style="background:#28a745;"></i> Doğru Yer</span>
+      <span><i class="dot" style="background:#ffc107;"></i> Yanlış Yer</span>
+      <span><i class="dot" style="background:#fff; border:1px solid #ccc;"></i> Yok</span>
+    </div>
+  </div>
+
+  <script>
+    const WORDS = {
+      4: [
+        "AĞAÇ","AKIL","ALAN","ALEV","AMAÇ","ANNE","ARPA","ASİL","AŞIK","ATEŞ",
+        "AYAK","AYNA","BABA","BANT","BATI","BİNA","BORÇ","BOYA","BÜRO","CAMİ",
+        "CEZA","CUMA","ÇATI","ÇİVİ","DANS","DAVA","DEDE","DERE","DERİ","DERS",
+        "DOĞA","DOST","EKİM","EKİN","ELMA","EMEK","ESER","EŞYA","EVRE","FARE",
+        "FİLM","FİRE","GECE","GEMİ","GENÇ","GEZİ","GIDA","HAVA","İĞNE","İKİZ",
+        "İLAÇ","İLKE","İMZA","İNEK","İPEK","İSİM","İŞÇİ","KALE","KALP","KAPI",
+        "KARE","KASA","KAYA","KEDİ","KENT","KISA","KİRA","KİŞİ","KOKU","KOLİ",
+        "KONU","KORU","KOŞU","KÖŞE","KURU","KUTU","KUZU","KÜME","KÜRE","LİSE",
+        "MASA","MAVİ","MAYA","MEŞE","MİDE","MODA","MÜZE","NANE","NİNE","OCAK",
+        "ODUN","OKUL","OLAY","ONAY","ORDU","ORTA","OTEL","OYUN","ÖDÜL","ÖFKE",
+        "ÖĞLE","ÖMÜR","ÖRTÜ","ÖYKÜ","ÖZET","PARA","PARK","PERİ","PLAN","PUAN",
+        "RENK","RÜYA","SAAT","SAHA","SARI","SAYI","SIRA","SİTE","SOBA","SORU",
+        "SPOR","ŞAKA","ŞANS","ŞART","ŞİİR","TABU","TAZE","TEPE","TREN","UÇAK",
+        "UFAK","UMUT","USTA","UYKU","UZAK","UZAY","ÜLKE","ÜMİT","ÜNLÜ","ÜRÜN",
+        "ÜZÜM","VADİ","VALİ","YAPI","YARA","YARI","YASA","YAZI","YEDİ","YENİ",
+        "YOGA","YÖRE","YURT","YÜCE","ZARF","ZEKA"
+      ],
+      5: [
+        "ABİDE","ACELE","ADRES","AHŞAP","AKŞAM","ALARM","ALBÜM","ALTIN","AMBAR","ANLAM",
+        "ARABA","ARIZA","ARMUT","ASLAN","ASKER","AŞAMA","ATLAS","AVİZE","AYDIN","AYRAN",
+        "BADEM","BAGAJ","BAHAR","BAHÇE","BAKIR","BALIK","BALON","BANKA","BARIŞ","BASIN",
+        "BAŞAK","BAVUL","BAYAT","BEYAZ","BEYİN","BİBER","BİLGİ","BİLİM","BİLET","BİTKİ",
+        "BOĞAZ","BÖCEK","BÖLGE","BUHAR","BULUT","BURUN","BÜTÇE","CADDE","CEVAP","CEVİZ",
+        "CÜMLE","ÇABUK","ÇADIR","ÇAKIL","ÇANTA","ÇARŞI","ÇEKİÇ","ÇELİK","ÇEŞME","ÇİÇEK",
+        "ÇİLEK","ÇİMEN","ÇİZİM","ÇOBAN","ÇOCUK","ÇORAP","ÇORBA","ÇÖZÜM","DAİRE","DAKİK",
+        "DALGA","DAMAR","DAMLA","DAVET","DEĞER","DEMİR","DENEY","DENİZ","DERGİ","DERİN",
+        "DESTE","DEVİR","DİKEN","DİLEK","DİLİM","DOĞAL","DOĞRU","DOKUZ","DOLAP","DOLMA",
+        "DOSYA","DÖNEM","DUDAK","DURAK","DURUM","DUVAR","DÜĞME","DÜĞÜN","DÜNYA","EKRAN",
+        "ELMAS","EMLAK","ENGEL","ERKEN","ESNAF","ETKEN","EVRAK","EYLÜL","FAYDA","FENER",
+        "FIRÇA","FIRIN","FİDAN","FİKİR","FİYAT","FORMA","GALİP","GARİP","GELİN","GENEL",
+        "GEYİK","GİDER","GİRİŞ","GİTAR","GÖBEK","GÖLGE","GÖNÜL","GÖREV","GÖRÜŞ","GÜÇLÜ",
+        "GÜMÜŞ","GÜNEŞ","GÜNEY","GÜVEN","GÜZEL","HABER","HAFİF","HAKEM","HALAT","HAMUR",
+        "HANIM","HASAR","HASTA","HATIR","HAVUÇ","HAVUZ","HAYAL","HAYAT","HAZIR","HEDEF",
+        "HELVA","HESAP","HIZLI","HİSSE","HOROZ","HUKUK","HUZUR","ISLIK","İÇERİ","İFADE",
+        "İKLİM","İLERİ","İNSAN","İPTAL","İRMİK","İŞLEM","İTHAL","KABUK","KABUL","KADER",
+        "KADIN","KAĞIT","KAHVE","KALEM","KALIN","KANAL","KANAT","KAPAK","KARAR","KARGO",
+        "KARIN","KARŞI","KASAP","KAŞIK","KAVUN","KAYAK","KAYIK","KAYIP","KAZAN","KEBAP",
+        "KEKİK","KEMER","KEMİK","KENAR","KESİN","KEYİF","KILIÇ","KISIM","KİBAR","KİLİM",
+        "KİLİT","KİMYA","KİTAP","KOLAY","KOMİK","KOMŞU","KONUK","KONUM","KOPYA","KORKU",
+        "KOYUN","KÖMÜR","KÖPEK","KÖPRÜ","KULAK","KUMAŞ","KURAL","KURUM","KUSUR","KUZEY",
+        "KÜÇÜK","KÜTÜK","LAMBA","LİMAN","LİMON","LİSTE","LOKMA","MADEN","MAKAS","MANTI",
+        "MARKA","MASAL","MATEM","MECAZ","MEKAN","MELEK","MERAK","MESAJ","METAL","MEYVE",
+        "MISIR","MİRAS","MİZAH","MODEL","MOTOR","MÜDÜR","MÜZİK","NABIZ","NAKIŞ","NARİN",
+        "NASIL","NEFES","NEHİR","NESİL","NİSAN","NİYET","NOKTA","NÖBET","ORMAN","ORTAK",
+        "ORTAM","ÖDÜNÇ","ÖLÇÜM","ÖRDEK","ÖRNEK","ÖZGÜR","PAKET","PAMUK","PANEL","PASTA",
+        "PAZAR","PERDE","PETEK","PİLOT","PLAKA","POLİS","POSTA","PROJE","RADYO","RAKAM",
+        "RAPOR","REÇEL","RESİM","ROMAN","SABAH","SABIR","SABUN","SAHİL","SAHNE","SAKİN",
+        "SALON","SANAL","SANAT","SAPAN","SARAY","SAVAŞ","SAYFA","SAYGI","SEBEP","SEBZE",
+        "SEÇİM","SEFER","SEHPA","SEKİZ","SELAM","SEPET","SERİN","SEVGİ","SICAK","SINAV",
+        "SINIF","SINIR","SİLAH","SİLGİ","SİVRİ","SİYAH","SOFRA","SOĞUK","SOKAK","SONUÇ",
+        "SORUN","ŞAHİN","ŞARKI","ŞEHİR","ŞEKER","ŞEKİL","ŞERİT","ŞİFRE","ŞUBAT","ŞÜPHE",
+        "TABAK","TABLO","TAHTA","TAKIM","TAKSİ","TALEP","TAMİR","TARAF","TARİF","TARİH",
+        "TARLA","TAVAN","TAVUK","TEMEL","TEMİZ","TEPSİ","TERZİ","TESTİ","TİLKİ","TOHUM",
+        "TORBA","TÜNEL","UYARI","ÜCRET","ÜZGÜN","VAPUR","VATAN","VERGİ","VİŞNE","YABAN",
+        "YAĞIŞ","YAKIN","YALAN","YANIT","YAPAY","YARIM","YARIN","YAŞAM","YATAK","YAVAŞ",
+        "YAYIN","YAZAR","YEMEK","YEŞİL","YETER","YILAN","YİĞİT","YOĞUN","YOLCU","YORUM",
+        "YUFKA","YÜREK","ZAMAN","ZARAR","ZEMİN","ZİHİN"
+      ],
+      6: [
+        "ADALET","AKRABA","ALFABE","ANKARA","ARALIK","ATÖLYE","AVUKAT","BADANA","BAKKAL","BALKON",
+        "BANKER","BARDAK","BAŞARI","BAŞKAN","BAYRAK","BAYRAM","BEDAVA","BELLEK","BERBER","BİLGİN",
+        "BOLLUK","BOŞLUK","BOYALI","BULGUR","BÜLBÜL","CİVCİV","ÇARPIK","ÇARŞAF","ÇEVİRİ","ÇIKMAK",
+        "DAKİKA","DANTEL","DEFTER","DENEME","DEPREM","DERECE","DESTEK","DEVLET","DİKKAT","DOKTOR",
+        "DOLMUŞ","DURGUN","DUYURU","DÜKKAN","DÜŞMAN","ECZANE","EĞİTİM","ELBİSE","EMEKLİ","ENERJİ",
+        "ERİŞTE","ESKİCİ","ETİKET","FAYANS","FİNCAN","FUTBOL","GALERİ","GARSON","GAZETE","GEÇMİŞ",
+        "GEMİCİ","GERÇEK","GÖMLEK","GÖZLÜK","GRAFİK","GÜMRÜK","GÜNLÜK","HAFIZA","HAKİKİ","HAMİLE",
+        "HARİTA","HATIRA","HAYVAN","HAZİNE","HEDİYE","HEYKEL","HİKAYE","HİZMET","IZGARA","İÇECEK",
+        "İKİNCİ","İNŞAAT","İŞARET","KAMERA","KAMPÜS","KANEPE","KANTİN","KAPLAN","KARPUZ","KARTAL",
+        "KASABA","KAVŞAK","KAYISI","KAYNAK","KELİME","KİRPİK","KOLTUK","KONSER","KÖYLÜ","KUMSAL",
+        "KURŞUN","KUVVET","KÜLTÜR","LAHANA","LASTİK","LEYLAK","LEZZET","MAĞAZA","MAKALE","MAKİNE",
+        "MANDAL","MANTAR","MARKET","MECLİS","MEKTUP","MENDİL","MERKEZ","MESLEK","MEVSİM","MEYDAN",
+        "MİMARİ","MUTFAK","NESNEL","NUMARA","ONARIM","OTOBÜS","OTURUM","OYUNCU","ÖĞRETİ","ÖLÇÜLÜ",
+        "ÖNEMLİ","PANCAR","PARLAK","PARMAK","PEYNİR","PİKNİK","PİYANO","POĞAÇA","REHBER","REKLAM",
+        "RESSAM","RÜZGAR","SAĞLIK","SALATA","SANDAL","SANİYE","SERVİS","SİGORTA","SİNEMA","SOHBET",
+        "SÖZLÜK","SÜRAHİ","ŞİMŞEK","TABİAT","TAHMİN","TAKVİM","TEBRİK","TEKNİK","TEMBEL","TERLİK",
+        "TESLİM","TOPLAM","TOPRAK","TRAFİK","TURİZM","TÜRKÇE","ULAŞIM","ÜRETİM","ÜZÜNTÜ","VİCDAN",
+        "YAĞMUR","YALNIZ","YANGIN","YAPRAK","YARDIM","YASTIK","YAZICI","YILDIZ","YOĞURT","YÜKSEK",
+        "ZENGİN","ZEYTİN","ZİNCİR"
+      ],
+      7: [
+        "AKADEMİ","ANAYASA","ARKADAŞ","ASANSÖR","ATLETİK","BAKLAVA","BALIKÇI","BAŞVURU","BEREKET","BİRİNCİ",
+        "BULMACA","CESARET","ÇEKİRDEK","DANIŞMA","DEĞİŞİM","DENEYİM","DİPLOMA","DOSTLUK","DÜŞÜNCE","EĞLENCE",
+        "EKONOMİ","ERZURUM","EVLİLİK","FABRİKA","FELSEFE","GELECEK","GELENEK","GENÇLİK","GEZEGEN","GİRİŞİM",
+        "GÖKYÜZÜ","GÖRÜNTÜ","GÜRÜLTÜ","HABERCİ","HAREKET","HASTANE","HEKİMLİK","HESAPLI","HEYECAN","ISPANAK",
+        "İHTİYAÇ","İNCELİK","İŞLETME","KARIŞIK","KATILIM","KAYITLI","KELEBEK","KESTANE","KIYAFET","KİRALIK",
+        "KONTROL","KORİDOR","LEBLEBİ","MAHALLE","MANZARA","MAVİLİK","MERHABA","MİSAFİR","NAKLİYE","NİŞANLI",
+        "OKYANUS","OYUNCAK","ÖZELLİK","PARDÖSÜ","PATATES","PENCERE","PROGRAM","RAMAZAN","RANDEVU","REKABET",
+        "SANATÇI","SEÇENEK","SEMİNER","SERBEST","SEYAHAT","SICAKLIK","SİPARİŞ","SORUMLU","SÖYLEŞİ","ŞEFTALİ",
+        "ŞEMSİYE","TAVSİYE","TEHLİKE","TELEFON","TENCERE","TİYATRO","UZAKLIK","ÜRETİCİ","VERİMLİ","VİTAMİN",
+        "YARIŞMA","YATIRIM","YENİLİK","YETENEK","YİYECEK","YÖNETİM","YUMUŞAK","ZİYARET"
+      ]
+    };
+
+    const MAX_ATTEMPTS = 5;
+    const TURN_DURATION = 15; // Saniye
+    let wordLength = 5;
+    let isTimed = false;
+    let timeLeft = TURN_DURATION;
+    let timerInterval = null;
+
+    let currentMode = 'solo';
+    let roomBaseCode = '';
+    let roundNumber = 1;
+    let secretWord = '';
+    let attempts = 0;
+    let currentLetters = [];
+    let isGameOver = false;
+
+    const timerBadge = document.getElementById('timerBadge');
+    const boardWrapper = document.getElementById('boardWrapper');
+    const gridContainer = document.getElementById('gridContainer');
+    const solutionRow = document.getElementById('solutionRow');
+    const solutionTiles = document.getElementById('solutionTiles');
+    const hiddenKeyboardInput = document.getElementById('hiddenKeyboardInput');
+    const submitGuessBtn = document.getElementById('submitGuessBtn');
+    const statusBar = document.getElementById('statusBar');
+    const headerResetBtn = document.getElementById('headerResetBtn');
+
+    const tabSolo = document.getElementById('tabSolo');
+    const tabMulti = document.getElementById('tabMulti');
+    const timeSelector = document.getElementById('timeSelector');
+    const lengthSelector = document.getElementById('lengthSelector');
+    const multiPanel = document.getElementById('multiPanel');
+    const createRoomBtn = document.getElementById('createRoomBtn');
+    const joinRoomBtn = document.getElementById('joinRoomBtn');
+    const roomCodeInput = document.getElementById('roomCodeInput');
+    const roomBadgeBar = document.getElementById('roomBadgeBar');
+    const activeRoomCode = document.getElementById('activeRoomCode');
+    const activeRoomLen = document.getElementById('activeRoomLen');
+    const nextRoundHeaderBtn = document.getElementById('nextRoundHeaderBtn');
+
+    function toTrUpper(str) {
+      return str.toLocaleUpperCase('tr-TR');
+    }
+
+    function pickRandomWord(len) {
+      const list = WORDS[len];
+      return list[Math.floor(Math.random() * list.length)];
+    }
+
+    function pickSeededWord(seedStr, len) {
+      let hash = 2166136261;
+      const cleanSeed = `${seedStr.trim()}-L${len}`;
+      for (let i = 0; i < cleanSeed.length; i++) {
+        hash ^= cleanSeed.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      hash += 0x6D2B79F5;
+      let t = Math.imul(hash ^ (hash >>> 15), 1 | hash);
+      t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+      const rand = ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+
+      const list = WORDS[len];
+      return list[Math.floor(rand * list.length)];
+    }
+
+    // Zamanlayıcı Yönetimi
+    function stopTurnTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      timerBadge.classList.remove('danger');
+      if (!isTimed || isGameOver || !secretWord) {
+        timerBadge.classList.remove('visible');
+      }
+    }
+
+    function updateTimerUI() {
+      timerBadge.textContent = `⏱ ${timeLeft}s`;
+      if (timeLeft <= 5) {
+        timerBadge.classList.add('danger');
+      } else {
+        timerBadge.classList.remove('danger');
+      }
+    }
+
+    function startTurnTimer() {
+      stopTurnTimer();
+      if (!isTimed || isGameOver || !secretWord) return;
+
+      timeLeft = TURN_DURATION;
+      timerBadge.classList.add('visible');
+      updateTimerUI();
+
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        updateTimerUI();
+
+        if (timeLeft <= 0) {
+          handleTurnTimeout();
+        }
+      }, 1000);
+    }
+
+    function handleTurnTimeout() {
+      stopTurnTimer();
+      if (isGameOver || !secretWord) return;
+
+      // Mevcut satırı "Süre Doldu" olarak işaretle ve 1 hak düş
+      for (let c = 0; c < wordLength; c++) {
+        const tile = document.getElementById(`tile-${attempts}-${c}`);
+        tile.className = 'tile timeout-tile';
+        tile.textContent = c === 0 ? secretWord[0] : '⌛';
+      }
+
+      attempts++;
+
+      if (attempts >= MAX_ATTEMPTS) {
+        showEndControls(false, true);
+        return;
+      }
+
+      // Sonraki satıra geç ve yeni 15 sn başlat
+      currentLetters = [secretWord[0]];
+      renderCurrentRow();
+      startTurnTimer();
+      focusTyping();
+    }
+
+    function focusTyping() {
+      if (isGameOver) return;
+      if (currentMode === 'multi' && !roomBaseCode) return;
+      hiddenKeyboardInput.focus({ preventScroll: true });
+    }
+
+    function renderCurrentRow() {
+      if (isGameOver || attempts >= MAX_ATTEMPTS) return;
+
+      for (let c = 0; c < wordLength; c++) {
+        const tile = document.getElementById(`tile-${attempts}-${c}`);
+        if (!tile) continue;
+
+        tile.className = 'tile';
+
+        if (c === 0 && secretWord) {
+          tile.textContent = secretWord[0];
+          tile.classList.add('hint-first');
+        } else if (c < currentLetters.length) {
+          tile.textContent = currentLetters[c];
+          tile.classList.add('filled');
+        } else {
+          tile.textContent = '';
+          if (c === currentLetters.length && secretWord) {
+            tile.classList.add('active-cursor');
+          }
+        }
+      }
+
+      submitGuessBtn.disabled = !(secretWord && currentLetters.length === wordLength);
+    }
+
+    function buildGrid() {
+      boardWrapper.className = `board-wrapper len-${wordLength}`;
+      gridContainer.innerHTML = '';
+      solutionRow.style.display = 'none';
+      solutionTiles.innerHTML = '';
+
+      for (let r = 0; r < MAX_ATTEMPTS; r++) {
+        const row = document.createElement('div');
+        row.className = 'word-row';
+        row.id = `row-${r}`;
+        for (let c = 0; c < wordLength; c++) {
+          const tile = document.createElement('div');
+          tile.className = 'tile';
+          tile.id = `tile-${r}-${c}`;
+          tile.style.animationDelay = '';
+          row.appendChild(tile);
+        }
+        gridContainer.appendChild(row);
+      }
+
+      currentLetters = secretWord ? [secretWord[0]] : [];
+      renderCurrentRow();
+    }
+
+    function addLetter(char) {
+      if (isGameOver || !secretWord) return;
+      if (currentMode === 'multi' && !roomBaseCode) return;
+
+      const upper = toTrUpper(char);
+      if (!/^[A-ZÇĞİÖŞÜ]$/.test(upper)) return;
+
+      if (currentLetters.length < wordLength) {
+        currentLetters.push(upper);
+        renderCurrentRow();
+      }
+    }
+
+    function removeLetter() {
+      if (isGameOver || !secretWord) return;
+      if (currentLetters.length > 1) {
+        currentLetters.pop();
+        renderCurrentRow();
+      }
+    }
+
+    function evaluateGuess(guess, secret) {
+      const result = Array(wordLength).fill('absent');
+      const secretUsed = Array(wordLength).fill(false);
+      const guessUsed = Array(wordLength).fill(false);
+
+      for (let i = 0; i < wordLength; i++) {
+        if (guess[i] === secret[i]) {
+          result[i] = 'correct';
+          secretUsed[i] = true;
+          guessUsed[i] = true;
+        }
+      }
+
+      for (let i = 0; i < wordLength; i++) {
+        if (guessUsed[i]) continue;
+        for (let j = 0; j < wordLength; j++) {
+          if (!secretUsed[j] && guess[i] === secret[j]) {
+            result[i] = 'present';
+            secretUsed[j] = true;
+            break;
+          }
+        }
+      }
+      return result;
+    }
+
+    const solutionLabel = document.getElementById('solutionLabel');
+
+    function showSolutionRow(byTimeout = false) {
+      solutionLabel.textContent = byTimeout
+        ? '⏱ Süre bitti, 5 hak doldu! Doğru kelime:'
+        : '5 hak doldu! Doğru kelime:';
+
+      solutionTiles.innerHTML = '';
+      for (let i = 0; i < wordLength; i++) {
+        const tile = document.createElement('div');
+        tile.className = 'tile solution-tile';
+        tile.textContent = secretWord[i];
+        solutionTiles.appendChild(tile);
+      }
+      solutionRow.style.display = 'flex';
+    }
+
+    function showEndControls(won, byTimeout = false) {
+      isGameOver = true;
+      stopTurnTimer();
+      submitGuessBtn.style.display = 'none';
+      hiddenKeyboardInput.blur();
+      statusBar.innerHTML = '';
+
+      if (won) {
+        statusBar.style.color = '#28a745';
+        statusBar.textContent = `🎉 Tebrikler! ${attempts}. hakta buldunuz.`;
+      } else {
+        showSolutionRow(byTimeout);
+      }
+
+      const btn = document.createElement('button');
+      btn.className = 'btn-primary';
+      btn.style.width = '100%';
+      btn.style.maxWidth = '260px';
+      btn.style.marginTop = '8px';
+
+      if (currentMode === 'multi') {
+        btn.style.background = '#28a745';
+        btn.textContent = `Sonraki Tur (Tur ${roundNumber + 1})`;
+        btn.onclick = () => startMultiplayerRoom(roomBaseCode, roundNumber + 1);
+      } else {
+        btn.textContent = 'Yeni Kelime';
+        btn.onclick = startSoloGame;
+      }
+
+      statusBar.appendChild(document.createElement('br'));
+      statusBar.appendChild(btn);
+    }
+
+    function submitCurrentGuess() {
+      if (isGameOver || !secretWord) return;
+      if (currentLetters.length !== wordLength) return;
+
+      stopTurnTimer();
+      submitGuessBtn.disabled = true;
+
+      const rowIndex = attempts;
+      const guess = currentLetters.join('');
+      const statuses = evaluateGuess(guess, secretWord);
+      const stepDelay = 70;
+      const flipDuration = 360;
+
+      for (let c = 0; c < wordLength; c++) {
+        const tile = document.getElementById(`tile-${rowIndex}-${c}`);
+        if (!tile) continue;
+
+        const delay = c * stepDelay;
+        tile.style.animationDelay = `${delay}ms`;
+        tile.classList.remove('hint-first', 'filled', 'active-cursor', 'reveal', 'correct', 'present', 'absent');
+        // Reflow tetikleyerek aynı kutuda animasyonun yeniden başlamasını garanti et
+        void tile.offsetWidth;
+        tile.classList.add('reveal');
+
+        setTimeout(() => {
+          tile.textContent = guess[c];
+          tile.classList.add(statuses[c]);
+        }, delay + flipDuration * 0.48);
+      }
+
+      const totalRevealTime = (wordLength - 1) * stepDelay + flipDuration;
+
+      setTimeout(() => {
+        attempts++;
+
+        if (guess === secretWord) {
+          showEndControls(true);
+          return;
+        }
+
+        if (attempts >= MAX_ATTEMPTS) {
+          showEndControls(false);
+          return;
+        }
+
+        currentLetters = [secretWord[0]];
+        renderCurrentRow();
+        startTurnTimer();
+        focusTyping();
+      }, totalRevealTime);
+    }
+
+    function startSoloGame() {
+      isGameOver = false;
+      attempts = 0;
+      secretWord = pickRandomWord(wordLength);
+      statusBar.innerHTML = '';
+      submitGuessBtn.style.display = 'block';
+      buildGrid();
+      startTurnTimer();
+      focusTyping();
+    }
+
+    function startMultiplayerRoom(base, round) {
+      roomBaseCode = base;
+      roundNumber = round;
+      isGameOver = false;
+      attempts = 0;
+
+      const fullCode = `${roomBaseCode}-${roundNumber}`;
+      secretWord = pickSeededWord(fullCode, wordLength);
+
+      multiPanel.style.display = 'none';
+      roomBadgeBar.style.display = 'flex';
+      activeRoomCode.textContent = fullCode;
+      activeRoomLen.textContent = wordLength;
+
+      statusBar.innerHTML = '';
+      submitGuessBtn.style.display = 'block';
+      buildGrid();
+      startTurnTimer();
+      focusTyping();
+    }
+
+    // Izgaraya dokunulduğunda mobil klavyeyi aç
+    boardWrapper.addEventListener('click', focusTyping);
+
+    hiddenKeyboardInput.addEventListener('input', () => {
+      const val = hiddenKeyboardInput.value;
+      if (val) {
+        for (const ch of val) {
+          addLetter(ch);
+        }
+        hiddenKeyboardInput.value = '';
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (document.activeElement === roomCodeInput) return;
+
+      if (e.key === 'Backspace') {
+        e.preventDefault();
+        removeLetter();
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        submitCurrentGuess();
+      } else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        if (document.activeElement !== hiddenKeyboardInput) {
+          addLetter(e.key);
+        }
+      }
+    });
+
+    submitGuessBtn.addEventListener('click', submitCurrentGuess);
+
+    // Süre Modu Seçici
+    timeSelector.addEventListener('click', (e) => {
+      const btn = e.target.closest('.seg-btn');
+      if (!btn) return;
+      const newTimed = btn.dataset.timed === 'true';
+      if (newTimed === isTimed) return;
+
+      if (attempts > 0 && !isGameOver) {
+        if (!confirm("Süre ayarını değiştirirseniz mevcut kelime sıfırlanır. Devam edilsin mi?")) return;
+      }
+
+      isTimed = newTimed;
+      timeSelector.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      if (currentMode === 'solo') {
+        startSoloGame();
+      } else if (roomBaseCode) {
+        startMultiplayerRoom(roomBaseCode, roundNumber);
+      } else {
+        stopTurnTimer();
+      }
+    });
+
+    // Harf Uzunluğu Seçici
+    lengthSelector.addEventListener('click', (e) => {
+      const btn = e.target.closest('.seg-btn');
+      if (!btn) return;
+      const newLen = parseInt(btn.dataset.len);
+      if (newLen === wordLength) return;
+
+      if (attempts > 0 && !isGameOver) {
+        if (!confirm("Harf sayısını değiştirirseniz mevcut kelime sıfırlanır. Devam edilsin mi?")) return;
+      }
+
+      wordLength = newLen;
+      lengthSelector.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      if (currentMode === 'solo') {
+        startSoloGame();
+      } else if (roomBaseCode) {
+        startMultiplayerRoom(roomBaseCode, roundNumber);
+      } else {
+        secretWord = '';
+        stopTurnTimer();
+        buildGrid();
+      }
+    });
+
+    // Mod Geçişleri
+    tabSolo.addEventListener('click', () => {
+      if (currentMode === 'solo') return;
+      currentMode = 'solo';
+      roomBaseCode = '';
+      tabSolo.classList.add('active');
+      tabMulti.classList.remove('active');
+      multiPanel.style.display = 'none';
+      roomBadgeBar.style.display = 'none';
+      startSoloGame();
+    });
+
+    tabMulti.addEventListener('click', () => {
+      if (currentMode === 'multi') return;
+      currentMode = 'multi';
+      roomBaseCode = '';
+      secretWord = '';
+      isGameOver = false;
+      attempts = 0;
+      stopTurnTimer();
+      tabMulti.classList.add('active');
+      tabSolo.classList.remove('active');
+      multiPanel.style.display = 'block';
+      roomBadgeBar.style.display = 'none';
+      statusBar.innerHTML = '';
+      submitGuessBtn.style.display = 'block';
+      buildGrid();
+    });
+
+    createRoomBtn.addEventListener('click', () => {
+      const randomBase = Math.floor(100 + Math.random() * 900);
+      startMultiplayerRoom(String(randomBase), 1);
+    });
+
+    joinRoomBtn.addEventListener('click', () => {
+      const raw = roomCodeInput.value.trim();
+      if (!raw) {
+        alert("Lütfen oda kodunu girin.");
+        return;
+      }
+      const parts = raw.split('-');
+      const base = parts[0];
+      const round = parts.length > 1 && !isNaN(parseInt(parts[1])) ? parseInt(parts[1]) : 1;
+      startMultiplayerRoom(base, round);
+    });
+
+    roomCodeInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') joinRoomBtn.click();
+    });
+
+    nextRoundHeaderBtn.addEventListener('click', () => {
+      if (attempts > 0 && !isGameOver) {
+        if (!confirm("Bu turu bitirmeden sonraki tura geçmek istiyor musunuz?")) return;
+      }
+      startMultiplayerRoom(roomBaseCode, roundNumber + 1);
+    });
+
+    headerResetBtn.addEventListener('click', () => {
+      if (currentMode === 'multi') {
+        if (attempts > 0 && !isGameOver && !confirm("Odadan çıkmak istiyor musunuz?")) return;
+        roomBaseCode = '';
+        secretWord = '';
+        attempts = 0;
+        isGameOver = false;
+        stopTurnTimer();
+        multiPanel.style.display = 'block';
+        roomBadgeBar.style.display = 'none';
+        roomCodeInput.value = '';
+        statusBar.innerHTML = '';
+        submitGuessBtn.style.display = 'block';
+        buildGrid();
+        return;
+      }
+
+      if (attempts > 0 && !isGameOver) {
+        if (!confirm("Mevcut kelimeyi bırakıp yeni kelimeye geçmek istiyor musunuz?")) return;
+      }
+      startSoloGame();
+    });
+
+    // Başlangıç
+    startSoloGame();
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .catch((err) => console.log("SW Hatası:", err));
+      });
+    }
+  </script>
+</body>
+</html>
