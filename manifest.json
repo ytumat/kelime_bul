@@ -1,14 +1,16 @@
 {
+  "id": "/kelime_bul/",
   "name": "Kelime Bulma Oyunu",
   "short_name": "Kelime Bul",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#f7f7f7",
   "theme_color": "#007BFF",
   "icons": [
     {
-      "src": "iconn.png",
-      "sizes": "512x512",
+      "src": "./iconn.png",
+      "sizes": "192x192 512x512",
       "type": "image/png"
     }
   ]
