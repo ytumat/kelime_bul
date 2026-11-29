@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kelime-bulma-v4';
+const CACHE_NAME = 'kelime-bulma-v5';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
